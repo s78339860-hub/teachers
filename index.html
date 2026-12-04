@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -10,17 +10,17 @@
         :root { --primary: #0f172a; --accent: #2563eb; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --bg: #f8fafc; }
         body { font-family: 'Cairo', sans-serif; background: var(--bg); margin: 0; direction: rtl; padding-bottom: 50px; }
         .app-shell { width: 100%; max-width: 480px; margin: auto; background: #fff; min-height: 100vh; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.1); }
-        .user-identity-bar { background: #1e293b; color: #fff; padding: 10px 20px; display: none; justify-content: space-between; align-items: center; font-size: 12px; border-bottom: 3px solid var(--accent); position: sticky; top: 0; z-index: 1000; }
+        .user-identity-bar { background: #1e293b; color: #fff; padding: 10px 20px; display: none; justify-content: space-between; align-items: center; font-size: 12px; border-bottom: 3px solid var(--accent); position: sticky; top: 0; z-index: 1000; gap: 8px; flex-wrap: wrap; }
         .header { background: linear-gradient(135deg, var(--primary), #1e293b); color: white; padding: 25px 20px; text-align: center; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; margin-bottom: 10px; }
         .screen { padding: 20px; display: none; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .card { background: white; padding: 20px; border-radius: 20px; border: 1px solid #e2e8f0; margin-bottom: 15px; }
         input, select, textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-family: 'Cairo'; margin-bottom: 15px; box-sizing: border-box; }
+        input:disabled { background: #f1f5f9; color: #334155; cursor: not-allowed; }
         textarea { resize: vertical; min-height: 100px; }
         .main-btn { display: flex; align-items: center; justify-content: center; padding: 16px; border-radius: 15px; border: none; cursor: pointer; color: white; gap: 10px; width: 100%; font-weight: bold; }
         .btn-primary { background: var(--primary); }
         .btn-sync { background: #fff; color: var(--accent); border: 2px solid var(--accent); }
-        .btn-logout { background: none; border: 1px solid var(--danger); color: var(--danger); margin-top: 20px; }
         .student-row { padding: 15px; border-bottom: 1px solid #f1f5f9; }
         .grade-controls { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
         .grade-input { width: 70px !important; text-align: center; font-weight: bold; border: 2px solid var(--accent) !important; margin: 0 !important; height: 40px; }
@@ -32,6 +32,7 @@
         .stats-card { background: linear-gradient(135deg, #ffffff, #f0f7ff); border: 1px solid #d0e2ff; padding: 15px; border-radius: 15px; margin-bottom: 10px; border-right: 6px solid var(--success); }
         .alert-danger-box { background: #fef2f2; border: 2px solid var(--danger); color: var(--danger); padding: 15px; border-radius: 15px; margin-bottom: 15px; font-weight: bold; text-align: center; animation: pulse 2s infinite; }
         .compassion-note { background: #fffbeb; border: 1px dashed var(--warning); color: #92400e; padding: 8px; border-radius: 10px; font-size: 11px; margin-top: 10px; font-weight: bold; }
+        .school-badge { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 15px; display: none; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
     </style>
 </head>
@@ -46,6 +47,7 @@
     <div id="identity-bar" class="user-identity-bar">
         <span><i class="fas fa-user-tie"></i> <span id="bar-name"></span></span>
         <span><i class="fas fa-book"></i> <span id="bar-spec"></span></span>
+        <span><i class="fas fa-school"></i> <span id="bar-school"></span></span>
     </div>
 
     <div class="header">
@@ -70,15 +72,17 @@
         <button class="main-btn btn-primary" id="welcome-next" onclick="handleWelcomeNext()" disabled>التالي (يجب التحديث أولاً)</button>
     </div>
 
-    <!-- 2. شاشة البصمة الإلكترونية (بدون رمز سري) -->
+    <!-- 2. شاشة البصمة الإلكترونية ومعلومات المدرسة والاختصاص -->
     <div id="scr-prof" class="screen">
         <div class="card">
-            <h3>البصمة الإلكترونية للتدريسي</h3>
-            <p style="font-size:12px; color:#64748b; margin-top:-5px; margin-bottom:15px;">أدخل اسمك والاختصاص للمتابعة.</p>
+            <h3>معلومات المدرسة والاختصاص</h3>
+            <p style="font-size:12px; color:#64748b; margin-top:-5px; margin-bottom:15px;">أدخل رمز المدرسة والاسم والاختصاص للمتابعة (يتم حفظ الرمز والبيانات بشكل دائم).</p>
+            <input type="text" id="p-code" placeholder="رمز الدخول الخاص بالمدرسة (مثال: SCH-2701)" oninput="previewSchoolCode()">
+            <div id="school-preview" class="school-badge"></div>
             <input type="text" id="p-name" placeholder="الاسم الثلاثي للأستاذ">
             <input type="text" id="p-spec" placeholder="الاختصاص">
         </div>
-        <button class="main-btn btn-primary" onclick="saveProf()">حفظ البصمة والدخول</button>
+        <button class="main-btn btn-primary" onclick="saveProf()">حفظ البيانات والدخول</button>
     </div>
 
     <!-- 3. القائمة الرئيسية -->
@@ -90,11 +94,6 @@
             <button class="main-btn" style="background:#0284c7" onclick="openMySchedule()"><i class="fas fa-calendar-alt"></i> جدولي الأسبوعي</button>
             <button class="main-btn" style="background:#8b5cf6" onclick="showStats()"><i class="fas fa-chart-pie"></i> نسب نجاحي</button>
             <button class="main-btn" style="background:#64748b" onclick="showArchive()"><i class="fas fa-archive"></i> أرشيف المرسلات</button>
-            
-            <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 10px;">
-                <button class="main-btn btn-logout" onclick="devReset()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
-                <p style="font-size: 10px; color: var(--danger); text-align: center; margin-top: 8px; font-weight: bold;">تحذير: تسجيل الخروج يمسح بياناتك وأرشيفك نهائياً.</p>
-            </div>
         </div>
     </div>
 
@@ -157,6 +156,39 @@
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJqSNCL4ZBDmhpKoDsKLLdUrbX7nCx-JNa_7THalYPc9Xd7wIWgHPngf8eANHmvO8C/exec";
 
+    const SCHOOL_CODES = {
+        "SCH-2701": "مدرسة 01 - متوسطة يحيى السماوي للبنات",
+        "SCH-2702": "مدرسة 02",
+        "SCH-2703": "مدرسة 03",
+        "SCH-2704": "مدرسة 04",
+        "SCH-2705": "مدرسة 05",
+        "SCH-2706": "مدرسة 06",
+        "SCH-2707": "مدرسة 07",
+        "SCH-2708": "مدرسة 08",
+        "SCH-2709": "مدرسة 09",
+        "SCH-2710": "مدرسة 10",
+        "SCH-2711": "مدرسة 11",
+        "SCH-2712": "مدرسة 12",
+        "SCH-2713": "مدرسة 13",
+        "SCH-2714": "مدرسة 14",
+        "SCH-2715": "مدرسة 15",
+        "SCH-2716": "مدرسة 16",
+        "SCH-2717": "مدرسة 17",
+        "SCH-2718": "مدرسة 18",
+        "SCH-2719": "مدرسة 19",
+        "SCH-2720": "مدرسة 20",
+        "SCH-2721": "مدرسة 21",
+        "SCH-2722": "مدرسة 22",
+        "SCH-2723": "مدرسة 23",
+        "SCH-2724": "مدرسة 24",
+        "SCH-2725": "مدرسة 25",
+        "SCH-2726": "مدرسة 26",
+        "SCH-2727": "مدرسة 27",
+        "SCH-2728": "مدرسة 28",
+        "SCH-2729": "مدرسة 29",
+        "SCH-2730": "مدرسة 30"
+    };
+
     const SUBJECTS = {
         "الأول المتوسط": ["اللغة العربية", "اللغة الانكليزية", "التربية الاسلامية", "الرياضيات", "الفيزياء", "الكيمياء", "الاحياء", "الاجتماعيات", "الاخلاقية", "الفنية", "الرياضة"],
         "الثاني المتوسط": ["اللغة العربية", "اللغة الانكليزية", "التربية الاسلامية", "الرياضيات", "الفيزياء", "الكيمياء", "الاحياء", "الاجتماعيات", "الاخلاقية", "الفنية", "الرياضة"],
@@ -165,6 +197,43 @@
 
     let db = JSON.parse(localStorage.getItem('nukba_db')) || [];
     let currentMode = '';
+
+    function enforceLockedCodeState() {
+        const lockedCode = localStorage.getItem('nukba_locked_school_code');
+        const codeInput = document.getElementById('p-code');
+        const previewEl = document.getElementById('school-preview');
+        if (lockedCode && SCHOOL_CODES[lockedCode]) {
+            codeInput.value = lockedCode;
+            codeInput.disabled = true;
+            previewEl.style.display = 'block';
+            previewEl.innerHTML = `<i class="fas fa-lock"></i> المدرسة المثبتة على الجهاز: ${SCHOOL_CODES[lockedCode]} (${lockedCode})`;
+        }
+    }
+
+    function previewSchoolCode() {
+        const lockedCode = localStorage.getItem('nukba_locked_school_code');
+        if (lockedCode) {
+            enforceLockedCodeState();
+            return;
+        }
+        const codeInput = document.getElementById('p-code');
+        const normalized = codeInput.value.trim().toUpperCase();
+        const previewEl = document.getElementById('school-preview');
+        if (!normalized) {
+            previewEl.style.display = 'none';
+            previewEl.innerHTML = '';
+            return;
+        }
+        if (SCHOOL_CODES[normalized]) {
+            previewEl.style.display = 'block';
+            previewEl.style.color = '#1e40af';
+            previewEl.innerHTML = `<i class="fas fa-check-circle"></i> تم التحقق من الرمز: ${SCHOOL_CODES[normalized]}`;
+        } else {
+            previewEl.style.display = 'block';
+            previewEl.style.color = '#b91c1c';
+            previewEl.innerHTML = `<i class="fas fa-times-circle"></i> رمز المدرسة غير صحيح`;
+        }
+    }
 
     window.onload = () => {
         checkSyncTimer();
@@ -176,7 +245,13 @@
             document.getElementById('welcome-next').innerText = "التالي";
         }
         const prof = localStorage.getItem('nukba_prof');
-        if(prof) updateIdentityBar(JSON.parse(prof));
+        if(prof) {
+            const parsedProf = JSON.parse(prof);
+            updateIdentityBar(parsedProf);
+            document.getElementById('p-name').value = parsedProf.n || '';
+            document.getElementById('p-spec').value = parsedProf.s || '';
+        }
+        enforceLockedCodeState();
         showScreen('scr-welcome');
     };
 
@@ -214,23 +289,35 @@
     }
 
     function saveProf() {
+        const lockedCode = localStorage.getItem('nukba_locked_school_code');
+        const rawCode = lockedCode || document.getElementById('p-code').value.trim().toUpperCase();
         const n = document.getElementById('p-name').value.trim();
         const s = document.getElementById('p-spec').value.trim();
 
-        if(!n || !s) return alert("يرجى ملء جميع الحقول.");
+        if(!rawCode || !n || !s) return alert("يرجى إدخال رمز المدرسة والاسم والاختصاص.");
+        if(!SCHOOL_CODES[rawCode]) return alert("رمز الدخول غير صحيح، يرجى إدخال رمز معتمد لإحدى المدارس الـ 30.");
+        if(lockedCode && rawCode !== lockedCode) return alert("رمز المدرسة مثبت مسبقاً على هذا الجهاز ولا يمكن تغييره أو حذفه.");
 
-        localStorage.setItem('nukba_prof', JSON.stringify({n, s, code: "بدون رمز"}));
-        updateIdentityBar({n, s});
+        localStorage.setItem('nukba_locked_school_code', rawCode);
+        const schoolName = SCHOOL_CODES[rawCode];
+        const profData = { n, s, code: rawCode, schoolName };
+        localStorage.setItem('nukba_prof', JSON.stringify(profData));
+        enforceLockedCodeState();
+        updateIdentityBar(profData);
         showScreen('scr-home');
     }
 
     function updateIdentityBar(data) {
+        const lockedCode = localStorage.getItem('nukba_locked_school_code') || data.code || "";
+        const schoolLabel = SCHOOL_CODES[lockedCode] || data.schoolName || lockedCode || "";
         document.getElementById('identity-bar').style.display = 'flex';
-        document.getElementById('bar-name').innerText = data.n;
-        document.getElementById('bar-spec').innerText = data.s;
+        document.getElementById('bar-name').innerText = data.n || '';
+        document.getElementById('bar-spec').innerText = data.s || '';
+        document.getElementById('bar-school').innerText = schoolLabel;
     }
 
     function showScreen(id) {
+        if (id === 'scr-prof') enforceLockedCodeState();
         document.querySelectorAll('.screen').forEach(s => s.style.display='none');
         document.getElementById(id).style.display='block';
     }
@@ -308,6 +395,7 @@
 
         const foundStudent = db.find(x => x["المرحلة"] == stage && x["الشعبة"] == cls && x["اسم الطالب"] == student);
         const schoolCode = foundStudent ? (foundStudent["الرمز المدرسي"] || "N/A") : "N/A";
+        const activeCode = localStorage.getItem('nukba_locked_school_code') || (prof && prof.code) || "بدون رمز";
 
         const payload = [{
             "الرمز المدرسي": schoolCode,
@@ -320,7 +408,7 @@
             "الحالة": "ملاحظة سلوكية",
             "التاكيد": "",
             "المدرس": prof.n,
-            "الرمز السري": "بدون رمز",
+            "الرمز السري": activeCode,
             "التاريخ": new Date().toLocaleDateString('ar-EG')
         }];
 
@@ -433,6 +521,7 @@
     async function initiateUpload() {
         const prof = JSON.parse(localStorage.getItem('nukba_prof')), pVal = document.getElementById('w-period').value, eVal = document.getElementById('w-exam').value, stage = document.getElementById('w-stage').value, cls = document.getElementById('w-class').value, sub = document.getElementById('w-sub').value;
         const mergedPeriod = (pVal === "نصف السنة") ? "نصف السنة" : `${pVal} - ${eVal}`;
+        const activeCode = localStorage.getItem('nukba_locked_school_code') || (prof && prof.code) || "بدون رمز";
         let dataRows = [];
         document.querySelectorAll('.student-row').forEach(r => {
             let val = "", status = "";
@@ -451,7 +540,7 @@
                     "الامتحان/الحالة": status,
                     "الدرجة": val,
                     "المدرس": prof.n,
-                    "الرمز السري": "بدون رمز",
+                    "الرمز السري": activeCode,
                     "التاريخ": new Date().toLocaleDateString('ar-EG'),
                     "raw_grade": val
                 });
@@ -470,7 +559,7 @@
                         "الحالة": "غائب",
                         "التاكيد": "غياب يومي",
                         "المدرس": prof.n,
-                        "الرمز السري": "بدون رمز",
+                        "الرمز السري": activeCode,
                         "التاريخ": new Date().toLocaleDateString('ar-EG')
                     });
                 } 
@@ -488,7 +577,7 @@
                 "الحالة": "حاضر",
                 "التاكيد": "حضور كامل",
                 "المدرس": prof.n,
-                "الرمز السري": "بدون رمز",
+                "الرمز السري": activeCode,
                 "التاريخ": new Date().toLocaleDateString('ar-EG')
             });
         } else if(dataRows.length === 0) return alert("لا توجد بيانات للإرسال");
@@ -558,7 +647,7 @@
 
     function handleWelcomeNext() { if(localStorage.getItem('nukba_prof')) showScreen('scr-home'); else showScreen('scr-prof'); }
     function goHome() { showScreen('scr-home'); }
-    function devReset() { if(confirm("هل أنت متأكد؟ تسجيل الخروج سيمسح بياناتك نهائياً.")) { localStorage.clear(); location.reload(); } }
 </script>
 </body>
 </html>
+```[cite: 1]
